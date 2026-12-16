@@ -284,8 +284,7 @@ button {
 
 .label.is-hidden,
 .label.is-occluded {
-  opacity: 0;
-  pointer-events: none;
+  visibility: hidden;
 }
 
 .bubble {
@@ -393,6 +392,10 @@ button {
   padding: 4px 4px 4px 14px;
 }
 
+.cmd__form:focus-within {
+  border-color: var(--green);
+}
+
 .cmd__prompt {
   font-family: var(--pixel);
   font-size: 14px;
@@ -427,7 +430,7 @@ button {
   overflow: hidden;
   font-size: 19px;
   white-space: nowrap;
-  color: var(--indigo);
+  color: var(--silver);
   pointer-events: none;
 }
 
@@ -495,6 +498,11 @@ button {
   padding: 14px 18px 4px;
   cursor: pointer;
   scrollbar-color: var(--indigo) var(--navy);
+}
+
+.dialog__scroll:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: -4px;
 }
 
 .dialog__role {
@@ -626,7 +634,7 @@ button {
 }
 
 .trophy-item.is-locked .trophy-item__name {
-  color: var(--indigo);
+  color: var(--silver);
 }
 
 .trophy-item.is-locked .trophy-item__metric {
@@ -887,6 +895,7 @@ button {
 }
 
 .no-js [data-resume-close],
+.no-js [data-resume-print],
 .no-webgl [data-resume-close] {
   display: none;
 }

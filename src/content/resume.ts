@@ -237,4 +237,4 @@ export const ACHIEVEMENTS: Achievement[] = [
 ];
 
 export const SITE_HELP =
-  'Type an instruction or tap a room. The robot grounds your words to a symbolic goal, plans a global path with A* on the occupancy grid, then follows it with pure pursuit while its 2D LiDAR sweeps: a miniature of the TurtleBot navigation stack from the Stanford SVL work.';
+  'Type an instruction or tap a room. The robot grounds your words to a symbolic goal, plans a global path with A* on the occupancy grid, then follows it with pure pursuit while its 2D LiDAR sweeps: a miniature of the TurtleBot navigation stack Ewen built at the Stanford Vision & Learning Lab.';

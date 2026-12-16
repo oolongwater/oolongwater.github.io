@@ -17,7 +17,7 @@ import { PLACE_BY_ID, type PlaceId } from '../world/layout';
 export interface PageHooks {
   unlocked: ReadonlySet<string>;
   unlock: (id: string) => void;
-  openResume: () => void;
+  openResume: (trigger: HTMLElement) => void;
 }
 
 // First visit to a room unlocks its achievement; some unlock when a specific page is read.
@@ -76,7 +76,7 @@ function trophyList(unlocked: ReadonlySet<string>): HTMLElement {
   return list;
 }
 
-function contactCard(openResume: () => void): HTMLElement {
+function contactCard(openResume: (trigger: HTMLElement) => void): HTMLElement {
   const wrap = h('div');
   const list = h('ul', 'contact-list');
   const email = h('a', '', PROFILE.email);
@@ -92,7 +92,7 @@ function contactCard(openResume: () => void): HTMLElement {
   list.append(emailItem, githubItem, h('li', '', PROFILE.citizenship));
   const button = h('button', 'btn btn--primary', 'OPEN FULL RESUME');
   button.type = 'button';
-  button.addEventListener('click', openResume);
+  button.addEventListener('click', () => openResume(button));
   wrap.append(list, button);
   return wrap;
 }

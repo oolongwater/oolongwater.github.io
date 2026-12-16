@@ -22,13 +22,13 @@ const RAY_CAPACITY = 40;
 const RAY_LIFE = 0.22;
 const RAY_ALPHA = 0.45;
 
-export interface RayHit {
+interface RayHit {
   distance: number;
   cell: number;
 }
 
 // Amanatides-Woo DDA through the occupancy grid; returns the first blocked cell hit.
-export function castRay(ox: number, oz: number, angle: number, range: number): RayHit {
+function castRay(ox: number, oz: number, angle: number, range: number): RayHit {
   const dx = Math.cos(angle);
   const dz = Math.sin(angle);
   let cx = Math.floor(ox);
@@ -103,7 +103,7 @@ export class Lidar {
     const end = robot.lidarAngle;
     let fired = 0;
     while (k * step <= end && fired < RAYS_PER_REV) {
-      this.fire(robot, robot.heading + k * step, time);
+      this.fire(robot, (robot.heading + k * step) % (Math.PI * 2), time);
       if (k % RAYS_PER_REV === 0) {
         this.hitsPerRev = this.hitCount;
         this.hitCount = 0;

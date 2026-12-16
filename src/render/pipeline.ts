@@ -48,7 +48,7 @@ export interface View {
   zoom: number;
 }
 
-export function pixelSizeFor(width: number, height: number): number {
+function pixelSizeFor(width: number, height: number): number {
   const short = Math.min(width, height);
   if (short < 560) return 2;
   if (short < 760) return 3;

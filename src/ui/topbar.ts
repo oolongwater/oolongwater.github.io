@@ -9,7 +9,7 @@ export class TopBar {
   constructor(root: HTMLElement, onResume: () => void, onSound: () => void) {
     const bar = h('header', 'topbar');
     const brand = h('div', 'brand');
-    brand.append(h('p', 'brand__name', PROFILE.name.toUpperCase()), h('p', 'brand__tag', PROFILE.tagline));
+    brand.append(h('h1', 'brand__name', PROFILE.name.toUpperCase()), h('p', 'brand__tag', PROFILE.tagline));
 
     this.resumeButton = h('button', 'btn btn--primary', '[ RESUME ]');
     this.resumeButton.type = 'button';

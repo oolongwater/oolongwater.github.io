@@ -178,6 +178,25 @@ const shots = [];
   await page.waitForSelector('.resume.is-open', { timeout: 3000 });
   report.checks.contactOpensResume = true;
   await page.keyboard.press('Escape');
+  report.checks.escapeKeepsRoomDialog = await page.evaluate(() => !document.querySelector('.dialog').hidden);
+
+  // Regression: redirecting mid-drive (reversal near a goal) must still arrive.
+  await instruct(page, 'show me your research');
+  await waitPhase(page, 'DRIVING');
+  await sleep(700);
+  await instruct(page, 'go back to the lobby');
+  await page.waitForFunction(() => document.querySelector('.dialog__title')?.textContent === 'LOBBY', { timeout: 15000 });
+  report.checks.redirectMidDriveArrives = true;
+
+  // Chaos: rapid interrupted instructions, then one that must complete cleanly.
+  const places = ['research', 'fusion vault', 'drone hangar', 'comms room', 'workshop', 'nus archive', 'trophies', 'lobby'];
+  for (let i = 0; i < 12; i++) {
+    await instruct(page, `take me to the ${places[(i * 5) % places.length]}`);
+    await sleep(200 + ((i * 397) % 1300));
+  }
+  await instruct(page, 'take me to the drone hangar');
+  await page.waitForFunction(() => document.querySelector('.dialog__title')?.textContent === 'DSO HANGAR', { timeout: 15000 });
+  report.checks.chaosThenArrives = true;
   await page.close();
 }
 

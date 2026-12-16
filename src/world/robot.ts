@@ -18,7 +18,8 @@ const OMEGA_MAX = 4.5;
 const ANGULAR_ACCEL = 16;
 const ROTATE_GAIN = 4;
 const LIDAR_SPIN = Math.PI * 2 * 1.4;
-const ARRIVE_RADIUS = 0.1;
+// 0.3 cells = 0.15 m goal tolerance; the settle then eases the robot onto the exact goal.
+const GOAL_TOLERANCE = 0.3;
 const SETTLE_TIME = 0.6;
 const CONFUSED_TIME = 1.2;
 
@@ -130,10 +131,6 @@ export class Robot {
     return this.mode === 'idle';
   }
 
-  get pathPoints(): readonly Pt[] {
-    return this.path;
-  }
-
   place(x: number, z: number, heading: number): void {
     this.x = x;
     this.z = z;
@@ -184,6 +181,7 @@ export class Robot {
   private setMode(mode: Mode): void {
     this.mode = mode;
     this.modeTime = 0;
+    this.body.rotation.set(0, 0, 0);
   }
 
   private finish(): void {
@@ -207,9 +205,6 @@ export class Robot {
         break;
       case 'confused':
         this.wiggle();
-        break;
-      case 'idle':
-        this.body.rotation.z = 0;
         break;
     }
 
@@ -237,14 +232,21 @@ export class Robot {
     let target = this.closest;
     while (target < last && distance(path[target], pos) < LOOKAHEAD) target++;
     const goal = path[last];
-    const toGoal = distance(goal, pos);
+    if (target === last && distance(goal, pos) < GOAL_TOLERANCE) {
+      this.settleFrom = pos;
+      this.settleTo = goal;
+      this.v = 0;
+      this.omega = 0;
+      this.alpha = 0;
+      this.setMode('settle');
+      return;
+    }
     const remaining = this.cumulative[last] - this.cumulative[this.closest] + best;
 
     const dx = path[target].x - this.x;
     const dz = path[target].z - this.z;
     const ld = Math.max(1e-3, Math.hypot(dx, dz));
     this.alpha = wrapAngle(Math.atan2(dz, dx) - this.heading);
-    const nearGoal = toGoal < 0.3 && target === last;
 
     const aligned = Math.max(0, Math.cos(this.alpha)) ** 2;
     const vProfile = Math.max(MIN_CRAWL, Math.sqrt(2 * DECEL * Math.max(0, remaining)));
@@ -254,23 +256,13 @@ export class Robot {
     const omegaPursuit = (this.v * 2 * Math.sin(this.alpha)) / ld;
     const omegaRotate = ROTATE_GAIN * this.alpha;
     const blend = smoothstep(0.35, 1.1, Math.abs(this.alpha));
-    const omegaTarget = nearGoal ? 0 : Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, omegaPursuit + (omegaRotate - omegaPursuit) * blend));
+    const omegaTarget = Math.max(-OMEGA_MAX, Math.min(OMEGA_MAX, omegaPursuit + (omegaRotate - omegaPursuit) * blend));
     this.omega += Math.min(ANGULAR_ACCEL * dt, Math.max(-ANGULAR_ACCEL * dt, omegaTarget - this.omega));
 
     this.heading = wrapAngle(this.heading + this.omega * dt);
     this.x += Math.cos(this.heading) * this.v * dt;
     this.z += Math.sin(this.heading) * this.v * dt;
     this.resolveCollisions();
-
-    const passed = (goal.x - this.x) * Math.cos(this.heading) + (goal.z - this.z) * Math.sin(this.heading) < 0;
-    if (distance(goal, { x: this.x, z: this.z }) < ARRIVE_RADIUS || (nearGoal && passed)) {
-      this.settleFrom = { x: this.x, z: this.z };
-      this.settleTo = goal;
-      this.v = 0;
-      this.omega = 0;
-      this.alpha = 0;
-      this.setMode('settle');
-    }
   }
 
   // Keep the robot's disc out of blocked cells, standing in for the reactive LiDAR layer.
@@ -301,10 +293,7 @@ export class Robot {
     this.x = this.settleFrom.x + (this.settleTo.x - this.settleFrom.x) * e;
     this.z = this.settleFrom.z + (this.settleTo.z - this.settleFrom.z) * e;
     this.body.rotation.z = -0.13 * Math.exp(-7 * t) * Math.sin(20 * t);
-    if (t >= SETTLE_TIME) {
-      this.body.rotation.z = 0;
-      this.finish();
-    }
+    if (t >= SETTLE_TIME) this.finish();
   }
 
   private turn(): void {
@@ -324,7 +313,6 @@ export class Robot {
     this.body.rotation.x = 0.06 * Math.sin(t * 30) * envelope;
     if (t >= CONFUSED_TIME) {
       this.heading = this.turnFrom;
-      this.body.rotation.x = 0;
       this.finish();
     }
   }

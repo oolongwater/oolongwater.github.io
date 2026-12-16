@@ -12,11 +12,11 @@ function bullet(b: Bullet): string {
   return b.lead ? `<li><strong>${esc(b.lead)}:</strong> ${esc(b.text)}</li>` : `<li>${esc(b.text)}</li>`;
 }
 
-export function pageTitle(): string {
+function pageTitle(): string {
   return `${PROFILE.name} — ${PROFILE.tagline}`;
 }
 
-export function pageDescription(): string {
+function pageDescription(): string {
   return `${PROFILE.name}: ${PROFILE.intro} Research interests: ${RESEARCH_INTERESTS}`;
 }
 

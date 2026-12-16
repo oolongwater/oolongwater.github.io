@@ -52,6 +52,7 @@ export class Dialog {
     this.pageLabel = h('span', 'dialog__page');
     head.append(this.title, this.pageLabel);
     this.scroll = h('div', 'dialog__scroll');
+    this.scroll.tabIndex = 0;
     this.scroll.addEventListener('click', (e) => {
       if (this.typing && !(e.target as HTMLElement).closest('a, button')) this.revealAll();
     });
@@ -65,7 +66,7 @@ export class Dialog {
     closeButton.type = 'button';
     closeButton.dataset.act = 'close';
     closeButton.innerHTML = '<kbd>B</kbd> CLOSE';
-    closeButton.setAttribute('aria-label', 'Close (Escape)');
+    closeButton.setAttribute('aria-label', 'Close (B or Escape)');
     closeButton.addEventListener('click', () => this.close());
     foot.append(this.nextButton, closeButton);
     this.el.append(head, this.scroll, foot);
@@ -82,6 +83,10 @@ export class Dialog {
 
   get typing(): boolean {
     return this.revealed < this.full.length;
+  }
+
+  focus(): void {
+    this.nextButton.focus();
   }
 
   open(content: DialogContent): void {
@@ -158,7 +163,7 @@ export class Dialog {
     const last = this.page === content.pages.length - 1;
     this.pageLabel.textContent = `${this.page + 1}/${content.pages.length}`;
     this.nextButton.innerHTML = `<kbd>A</kbd> ${last ? 'DONE' : 'NEXT'}`;
-    this.nextButton.setAttribute('aria-label', last ? 'Done (Enter)' : 'Next page (Enter)');
+    this.nextButton.setAttribute('aria-label', last ? 'Done (A or Enter)' : 'Next page (A or Enter)');
     this.scroll.replaceChildren();
     this.scroll.scrollTop = 0;
 

@@ -149,13 +149,14 @@ export class Explorer {
     const spawn = PLACE_BY_ID[SPAWN_PLACE];
     this.robot.place(spawn.goal[0] + 0.5, spawn.goal[1] + 0.5, Math.PI / 4);
 
-    this.labels = new Labels(ui, (id) => this.goTo(id));
-    this.hud = new Hud(ui);
-    this.topbar = new TopBar(ui, () => this.openResume(), () => this.toggleSound());
-    this.toasts = new Toasts(ui, this.reducedMotion);
-    this.dialog = new Dialog(ui, this.sfx, this.reducedMotion, () => this.onDialogClosed());
+    // DOM order is tab order: resume button first, then the prompt, then room labels.
+    this.topbar = new TopBar(ui, () => this.openResume(this.topbar.resumeButton), () => this.toggleSound());
     this.command = new CommandBox(ui, (text) => this.instruct(text), this.reducedMotion);
     this.command.conceal();
+    this.labels = new Labels(ui, (id) => this.goTo(id));
+    this.dialog = new Dialog(ui, this.sfx, this.reducedMotion, () => this.onDialogClosed());
+    this.hud = new Hud(ui);
+    this.toasts = new Toasts(ui, this.reducedMotion);
     this.skipHint = h('p', 'skip-hint', 'CLICK OR PRESS ANY KEY TO SKIP');
     ui.append(this.skipHint);
 
@@ -220,6 +221,14 @@ export class Explorer {
       this.command.input.focus();
       return;
     }
+    if (this.dialog.isOpen && (e.key === 'a' || e.key === 'A')) {
+      this.dialog.advance();
+      return;
+    }
+    if (this.dialog.isOpen && (e.key === 'b' || e.key === 'B')) {
+      this.dialog.close();
+      return;
+    }
     const onControl = document.activeElement instanceof HTMLButtonElement || document.activeElement instanceof HTMLAnchorElement;
     if ((e.key === 'Enter' || e.key === ' ') && this.dialog.isOpen && !onControl) {
       e.preventDefault();
@@ -239,7 +248,7 @@ export class Explorer {
     if (this.phase === 'idle' && this.robot.isIdle && t >= this.nextPatrol && !this.resume.isOpen) this.patrol();
 
     this.robot.update(dt, t);
-    if (this.phase === 'driving' || this.phase === 'patrol') this.planViz.markProgress(this.robot.closest, t);
+    if (!this.pending && (this.phase === 'driving' || this.phase === 'patrol')) this.planViz.markProgress(this.robot.closest, t);
     this.lidar.update(this.robot, t);
     this.planViz.update(t);
     this.building.update(dt, t);
@@ -319,7 +328,7 @@ export class Explorer {
   // Global plan on the grid, then line-of-sight shortcutting and a Catmull-Rom curve for the controller.
   private plan(goal: [number, number]): PlanResult | null {
     const result = astar(this.robotCell(), goal);
-    if (result) this.dense = smoothPath(shortcut(toWaypoints(result.path, this.robotPos()), PATH_CLEARANCE), ROBOT_RADIUS);
+    if (result) this.dense = smoothPath(shortcut(toWaypoints(result.path, this.robotPos(), PATH_CLEARANCE), PATH_CLEARANCE), ROBOT_RADIUS);
     return result;
   }
 
@@ -380,13 +389,16 @@ export class Explorer {
   private present(place: PlaceDef): void {
     this.phase = 'idle';
     this.nextPatrol = this.time + 3 + Math.random() * 2;
+    const fromLabel = document.activeElement?.classList.contains('label') ?? false;
     this.dialog.open(
       pagesFor(place.id, {
         unlocked: this.achievements.ids,
         unlock: (id) => this.unlock(id),
-        openResume: () => this.openResume(),
+        openResume: (trigger) => this.openResume(trigger),
       }),
     );
+    // A keyboard user who picked a label keeps focus with the content instead of on a now-hidden label.
+    if (fromLabel) this.dialog.focus();
     this.labels.setActive(place.id);
     this.command.setStatus(`arrived: ${place.label} · [A] next · [B] close`);
     this.sfx.confirm();
@@ -478,7 +490,7 @@ export class Explorer {
       this.telemetry.instr = `"${text}"`;
       this.telemetry.goal = 'action/open_resume';
       this.command.setStatus(`${quote(result.matched)} → action/open_resume`);
-      this.openResume();
+      this.openResume(this.command.input);
       return;
     }
     this.goTo(result.target, { text, matched: result.matched });
@@ -492,9 +504,9 @@ export class Explorer {
     this.props.setUnlocked(this.achievements.ids, true);
   }
 
-  private openResume(): void {
+  private openResume(trigger: HTMLElement): void {
     this.sfx.select();
-    this.resume.open();
+    this.resume.open(trigger);
   }
 
   private toggleSound(): void {

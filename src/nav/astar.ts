@@ -89,6 +89,7 @@ export function astar(start: [number, number], goal: [number, number]): PlanResu
 
   const s = cellIndex(start[0], start[1]);
   const t = cellIndex(goal[0], goal[1]);
+  if (blocked[s] || blocked[t]) return null;
   g[s] = 0;
   const h0 = octile(start[0], start[1], goal[0], goal[1]);
   open.push({ cell: s, f: h0, h: h0 });

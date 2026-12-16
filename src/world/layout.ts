@@ -32,9 +32,9 @@ export const GRID_W = MAP[0].length;
 export const GRID_D = MAP.length;
 
 // Cutaway walls: the two far sides stay tall to frame the diorama, the rest are cut low.
-export const WALL_BACK_HEIGHT = 2;
-export const WALL_INNER_HEIGHT = 0.75;
-export const WALL_FRONT_HEIGHT = 0.5;
+const WALL_BACK_HEIGHT = 2;
+const WALL_INNER_HEIGHT = 0.75;
+const WALL_FRONT_HEIGHT = 0.5;
 
 export function wallHeightAt(x: number, z: number): number {
   if (z === 0 || x === 0) return WALL_BACK_HEIGHT;
@@ -180,7 +180,7 @@ function roomBounds(letter: string): Bounds {
   return { x0, z0, x1, z1 };
 }
 
-export const ROOM_BOUNDS = Object.fromEntries(ROOMS.map((r) => [r.id, roomBounds(r.letter)])) as Record<RoomId, Bounds>;
+const ROOM_BOUNDS = Object.fromEntries(ROOMS.map((r) => [r.id, roomBounds(r.letter)])) as Record<RoomId, Bounds>;
 
 function roomPlace(id: RoomId, symbol: string, goal: [number, number], look: [number, number]): PlaceDef {
   const b = ROOM_BOUNDS[id];
@@ -262,5 +262,3 @@ function findConnectors(): Connector[] {
 }
 
 export const CONNECTORS = findConnectors();
-
-export const BUILDING_BOUNDS: Bounds = { x0: 0, z0: 0, x1: GRID_W, z1: GRID_D };

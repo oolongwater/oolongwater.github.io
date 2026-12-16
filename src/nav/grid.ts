@@ -18,10 +18,6 @@ export function isFree(x: number, z: number): boolean {
   return inBounds(x, z) && blocked[cellIndex(x, z)] === 0;
 }
 
-export function cellOf(worldX: number, worldZ: number): [number, number] {
-  return [Math.floor(worldX), Math.floor(worldZ)];
-}
-
 MAP.forEach((row, z) => {
   [...row].forEach((c, x) => {
     const i = cellIndex(x, z);

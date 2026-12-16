@@ -1,7 +1,7 @@
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Controls the server-rendered resume: a focus-trapped modal over the scene, or the whole
-// page when WebGL is unavailable.
+// page when WebGL is unavailable. The markup ships as role="main" so it also reads right without JS.
 export class ResumeView {
   private trigger: HTMLElement | null = null;
   private pageMode = false;
@@ -10,6 +10,8 @@ export class ResumeView {
     private readonly el: HTMLElement,
     private readonly app: HTMLElement,
   ) {
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
     el.querySelector('[data-resume-close]')!.addEventListener('click', () => this.close());
     el.querySelector('[data-resume-print]')!.addEventListener('click', () => window.print());
     el.addEventListener('click', (e) => {
@@ -22,9 +24,9 @@ export class ResumeView {
     return this.el.classList.contains('is-open');
   }
 
-  open(trigger: HTMLElement | null = null): void {
+  open(trigger: HTMLElement): void {
     if (this.isOpen) return;
-    this.trigger = trigger ?? (document.activeElement as HTMLElement | null);
+    this.trigger = trigger;
     this.el.classList.add('is-open');
     this.el.scrollTop = 0;
     this.app.inert = true;
@@ -50,20 +52,21 @@ export class ResumeView {
   private onKey(e: KeyboardEvent): void {
     if (this.pageMode) return;
     if (e.key === 'Escape') {
+      // Keep Escape from also reaching the scene's handler and closing the room dialog underneath.
       e.preventDefault();
+      e.stopPropagation();
       this.close();
       return;
     }
     if (e.key !== 'Tab') return;
     const nodes = [...this.el.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    const first = nodes[0];
-    const last = nodes[nodes.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
+    const index = nodes.indexOf(document.activeElement as HTMLElement);
+    if (e.shiftKey && index <= 0) {
       e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
+      nodes[nodes.length - 1].focus();
+    } else if (!e.shiftKey && (index === -1 || index === nodes.length - 1)) {
       e.preventDefault();
-      first.focus();
+      nodes[0].focus();
     }
   }
 }

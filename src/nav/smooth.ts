@@ -17,7 +17,7 @@ export function distance(a: Pt, b: Pt): number {
   return Math.hypot(a.x - b.x, a.z - b.z);
 }
 
-export function segmentIsClear(a: Pt, b: Pt, radius: number): boolean {
+function segmentIsClear(a: Pt, b: Pt, radius: number): boolean {
   const steps = Math.max(1, Math.ceil(distance(a, b) / LOS_STEP));
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -28,8 +28,9 @@ export function segmentIsClear(a: Pt, b: Pt, radius: number): boolean {
 
 // Cell path -> waypoints that start at the robot's actual position. Doorway (connector)
 // cells are pulled onto the connector's centre line so the robot passes through the middle.
-export function toWaypoints(path: number[], start: Pt): Pt[] {
-  const cells = path.length > 1 ? path.slice(1) : path;
+// A start that hugs an obstacle first returns to its cell centre before heading off.
+export function toWaypoints(path: number[], start: Pt, clearance: number): Pt[] {
+  const cells = path.length > 1 && discIsFree(start.x, start.z, clearance) ? path.slice(1) : path;
   const pts: Pt[] = [start];
   for (const cell of cells) {
     const connector = connectorOf[cell];

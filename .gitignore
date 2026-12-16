@@ -4,3 +4,4 @@ qa-screenshots/
 *.log
 .DS_Store
 .vite/
+tmp/
