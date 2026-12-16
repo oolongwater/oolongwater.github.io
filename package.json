@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "qa": "node scripts/qa.mjs"
+    "qa": "node scripts/qa.mjs",
+    "og": "node scripts/og.mjs"
   },
   "dependencies": {
     "@fontsource/pixelify-sans": "^5.3.1",

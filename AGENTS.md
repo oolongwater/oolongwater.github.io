@@ -9,6 +9,7 @@ Ewen Low's personal site: an 8-bit / three.js "Robot Explorer" portfolio (Vite +
 - `npm run build`: `tsc --noEmit` typecheck, then the production build into `dist/`.
 - `npm run preview`: serves `dist/` on http://localhost:4173.
 - `npm run qa [url]`: headful Chrome via puppeteer-core (real GPU). Saves screenshots to `qa-screenshots/` (gitignored) and prints a JSON report (FPS, GPU, reduced-motion / no-WebGL / blocked-audio checks). Needs the dev or preview server running; Chrome must be at `/Applications/Google Chrome.app`.
+- `npm run og [url]`: re-renders the link-preview card `public/og.png` (1200x630) from the running site. Re-run and commit it after visible changes to the landing view.
 
 ## Where things live
 
