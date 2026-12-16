@@ -209,6 +209,7 @@ export class Explorer {
       return;
     }
     if (this.resume.isOpen) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const typing = document.activeElement === this.command.input;
     if (e.key === 'Escape') {
       if (this.dialog.isOpen) this.dialog.close();
@@ -230,7 +231,8 @@ export class Explorer {
       return;
     }
     const onControl = document.activeElement instanceof HTMLButtonElement || document.activeElement instanceof HTMLAnchorElement;
-    if ((e.key === 'Enter' || e.key === ' ') && this.dialog.isOpen && !onControl) {
+    const scrolling = e.key === ' ' && this.dialog.scrollFocused;
+    if ((e.key === 'Enter' || e.key === ' ') && this.dialog.isOpen && !onControl && !scrolling) {
       e.preventDefault();
       this.dialog.advance();
     }

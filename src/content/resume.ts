@@ -1,5 +1,6 @@
 // Single source of truth for every piece of CV-derived text on the site.
-// Everything here is taken from CV_EwenLow.pdf; do not add claims that are not on the CV.
+// Everything here comes from the CV (public/Ewen_Low_CV.pdf) except PROFILE.linkedin, which Ewen
+// supplied; do not add claims that are not on the CV.
 
 export interface Bullet {
   lead?: string;

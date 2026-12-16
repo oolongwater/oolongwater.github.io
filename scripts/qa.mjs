@@ -125,6 +125,19 @@ const shots = [];
   await sleep(1400);
   report.checks.toastVisible = await page.evaluate(() => document.querySelectorAll('.toast').length);
   shots.push(await shot(page, 'desktop-3-arrived-dialog'));
+  // Cmd+A (select all), Cmd+B and Space on the focused text area must not page or close the dialog.
+  const pageBefore = await page.evaluate(() => document.querySelector('.dialog__page')?.textContent);
+  await page.focus('.dialog__scroll');
+  for (const key of ['a', 'a', 'b']) {
+    await page.keyboard.down('Meta');
+    await page.keyboard.press(key);
+    await page.keyboard.up('Meta');
+  }
+  await page.keyboard.press('Space');
+  report.checks.dialogKeysSafe = await page.evaluate(
+    (before) => !document.querySelector('.dialog').hidden && document.querySelector('.dialog__page')?.textContent === before,
+    pageBefore,
+  );
   await page.click('.btn--primary');
   await page.waitForSelector('.resume.is-open');
   await sleep(300);

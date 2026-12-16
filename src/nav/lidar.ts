@@ -103,7 +103,7 @@ export class Lidar {
     const end = robot.lidarAngle;
     let fired = 0;
     while (k * step <= end && fired < RAYS_PER_REV) {
-      this.fire(robot, (robot.heading + k * step) % (Math.PI * 2), time);
+      this.fire(robot, robot.heading + (k % RAYS_PER_REV) * step, time);
       if (k % RAYS_PER_REV === 0) {
         this.hitsPerRev = this.hitCount;
         this.hitCount = 0;

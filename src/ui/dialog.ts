@@ -89,6 +89,10 @@ export class Dialog {
     this.nextButton.focus();
   }
 
+  get scrollFocused(): boolean {
+    return document.activeElement === this.scroll;
+  }
+
   open(content: DialogContent): void {
     const wasOpen = this.isOpen;
     this.content = content;
