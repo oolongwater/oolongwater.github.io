@@ -126,7 +126,14 @@ export class Explorer {
   private pointerDown: { x: number; y: number } | null = null;
   private pointer: { x: number; y: number } | null = null;
   private readonly floorHit = new Vector3();
-  private readonly telemetry: HudState = { state: 'BOOT', instr: '—', goal: '—', plan: '—', ctrl: '—', lidar: '—' };
+  private readonly telemetry: HudState = {
+    state: 'BOOT',
+    instr: 'awaiting instruction',
+    goal: '—',
+    plan: '—',
+    ctrl: '—',
+    lidar: '—',
+  };
 
   constructor(private readonly resume: ResumeView) {
     const ui = document.getElementById('ui')!;

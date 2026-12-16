@@ -56,6 +56,15 @@ async function instruct(page, text) {
   await page.keyboard.press('Enter');
 }
 
+// Screen point of a label's anchor (the projected 3D point the label is pinned to).
+function labelPoint(page, name) {
+  return page.evaluate((text) => {
+    const button = [...document.querySelectorAll('.label')].find((b) => b.textContent === text);
+    const m = new DOMMatrixReadOnly(getComputedStyle(button.parentElement).transform);
+    return { x: m.m41, y: m.m42 };
+  }, name);
+}
+
 async function shot(page, name) {
   await page.screenshot({ path: `${OUT}${name}.png` });
   return `${OUT}${name}.png`;
@@ -87,9 +96,18 @@ const shots = [];
   shots.push(await shot(page, 'desktop-0-intro'));
   await uiReady(page);
   report.checks.uiReadyMs = await page.evaluate(() => Math.round(performance.now()));
+  report.checks.firstContentfulPaintMs = await page.evaluate(() =>
+    Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1),
+  );
   await waitPhase(page, 'IDLE');
   await sleep(300);
   shots.push(await shot(page, 'desktop-1-landing'));
+  const comms = await labelPoint(page, 'COMMS ROOM');
+  await page.mouse.move(comms.x, comms.y + 45);
+  await sleep(350);
+  report.checks.hoverCursor = await page.evaluate(() => document.getElementById('scene').classList.contains('is-hovering'));
+  shots.push(await shot(page, 'desktop-1b-hover-comms'));
+  await page.mouse.move(5, 450);
   await waitPhase(page, 'IDLE');
   await instruct(page, 'take me to the drone hangar');
   await waitPhase(page, 'PLANNING');
@@ -135,11 +153,31 @@ const shots = [];
   await sleep(400);
   shots.push(await shot(page, 'desktop-8-unknown'));
   report.checks.unknownHint = await page.evaluate(() => document.querySelector('.cmd__status')?.textContent);
+  await instruct(page, 'show me your research');
+  await page.waitForSelector('.dialog:not([hidden])', { timeout: 15000 });
+  await sleep(1000);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await sleep(1200);
+  shots.push(await shot(page, 'desktop-10-svl-scene-graph'));
+  await instruct(page, 'open the fusion vault');
+  await page.waitForSelector('.dialog:not([hidden])', { timeout: 15000 });
+  await sleep(1500);
+  shots.push(await shot(page, 'desktop-11-fusion'));
   await instruct(page, 'show me the trophies');
   await page.waitForSelector('.dialog:not([hidden])', { timeout: 15000 });
   await sleep(1300);
   shots.push(await shot(page, 'desktop-9-trophies'));
   report.checks.persistedAchievements = await page.evaluate(() => localStorage.getItem('ewen.achievements.v1'));
+  await page.keyboard.press('Escape');
+  await sleep(1000);
+  await page.click('.label[aria-label="Send the robot to COMMS ROOM"]');
+  await page.waitForFunction(() => document.querySelector('.dialog__title')?.textContent === 'COMMS ROOM', { timeout: 15000 });
+  report.checks.labelClickNavigates = true;
+  await instruct(page, 'how do I contact you?');
+  await page.waitForSelector('.resume.is-open', { timeout: 3000 });
+  report.checks.contactOpensResume = true;
+  await page.keyboard.press('Escape');
   await page.close();
 }
 
@@ -163,6 +201,23 @@ const shots = [];
       })
       .filter((t) => t.h < 44 || t.w < 44),
   );
+  // Labels extend their hit box with a ::before pseudo-element; probe the real tappable area.
+  report.checks.phoneLabelHitHeight = await page.evaluate(() => {
+    const label = [...document.querySelectorAll('.label:not(.is-hidden):not(.is-occluded)')].find((el) => el.offsetParent);
+    const r = label.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    let top = r.top;
+    let bottom = r.bottom;
+    while (document.elementFromPoint(cx, top - 1) === label) top--;
+    while (document.elementFromPoint(cx, bottom + 1) === label) bottom++;
+    return Math.round(bottom - top);
+  });
+  await page.tap('.dialog [data-act="close"]');
+  await sleep(1200);
+  const dso = await labelPoint(page, 'DSO HANGAR');
+  await page.touchscreen.tap(dso.x, dso.y + 30);
+  await waitPhase(page, 'PLANNING');
+  report.checks.phoneFloorTapNavigates = true;
   await page.close();
 }
 

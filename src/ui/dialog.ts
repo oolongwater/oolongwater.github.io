@@ -164,7 +164,7 @@ export class Dialog {
 
     if (content.role) this.scroll.append(h('p', 'dialog__role', content.role));
     if (content.org) this.scroll.append(h('p', 'dialog__org', content.org));
-    if (page.metric) this.scroll.append(h('p', 'dialog__metric', `★ ${page.metric}`));
+    if (page.metric) this.scroll.append(h('p', 'dialog__metric', page.metric));
     if (page.lead) this.scroll.append(h('h3', 'dialog__lead', page.lead));
 
     this.full = page.text ?? '';

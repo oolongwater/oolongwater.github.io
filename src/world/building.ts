@@ -30,7 +30,7 @@ const SLAB = 0.25;
 const ISLAND_MARGIN = 3;
 const GRASS_TOP = -0.25;
 const DROP_DURATION = 0.42;
-const HOVER_BOOST = 0.32;
+const HOVER_BOOST = 0.5;
 const HOVER_RATE = 10;
 
 // Window openings on the two tall back walls: [x, z] of the first cell, and run direction.
@@ -186,7 +186,7 @@ export class Building {
     const maxDist = Math.hypot(GRID_W, GRID_D);
     MAP.forEach((row, z) => {
       [...row].forEach((c, x) => {
-        const jitter = ((x * 7 + z * 13) % 10) / 10;
+        const sweep = (x + z) / (GRID_W + GRID_D);
         if (c !== '#') {
           const room = roomOf[cellIndex(x, z)];
           const connector = c >= '1' && c <= '9';
@@ -213,8 +213,8 @@ export class Building {
             sy: SLAB,
             sz: 1,
             color,
-            delay: 0.5 + k * 0.045 + jitter * 0.25,
-            drop: 2.5,
+            delay: 0.5 + k * 0.05 + sweep * 0.35,
+            drop: 1.5,
           });
         }
       });

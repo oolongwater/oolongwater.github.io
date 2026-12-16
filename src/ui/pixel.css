@@ -250,7 +250,7 @@ button {
 .label::before {
   content: '';
   position: absolute;
-  inset: -12px -6px;
+  inset: -15px -8px;
 }
 
 .label::after {

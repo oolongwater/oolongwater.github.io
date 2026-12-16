@@ -76,7 +76,7 @@ export class Lidar {
   private readonly red = new Color(PICO.red);
 
   constructor() {
-    this.dots = createFadeMesh(new BoxGeometry(0.09, 0.09, 0.09), DOT_CAPACITY);
+    this.dots = createFadeMesh(new BoxGeometry(0.11, 0.11, 0.11), DOT_CAPACITY);
     for (let i = 0; i < DOT_CAPACITY; i++) {
       this.dots.colors.setXYZ(i, this.red.r, this.red.g, this.red.b);
       this.dots.mesh.setMatrixAt(i, this.m.makeTranslation(0, -100, 0));
