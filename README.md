@@ -10,6 +10,7 @@ npm run dev      # http://localhost:5173
 npm run build    # typecheck + production build into dist/
 npm run preview  # serve dist/ on http://localhost:4173
 npm run qa       # headful Chrome screenshots + checks into qa-screenshots/
+npm run og       # re-render the link-preview card public/og.png
 ```
 
 CV content lives in `src/content/resume.ts`. See `AGENTS.md` for the code map.

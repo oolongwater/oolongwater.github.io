@@ -147,6 +147,11 @@ const shots = [];
     return `${res.status} ${res.headers.get('content-type')}`;
   });
   report.checks.resumeLinkedinLinks = await page.evaluate(() => document.querySelectorAll('.resume a[href*="linkedin.com/in/"]').length);
+  report.checks.ogImage = await page.evaluate(async () => {
+    const path = new URL(document.querySelector('meta[property="og:image"]').content).pathname;
+    const res = await fetch(path, { method: 'HEAD' });
+    return `${path} ${res.status} ${res.headers.get('content-type')}`;
+  });
   report.checks.noPhoneInPage = await page.evaluate(() => !/\+65|\b[689]\d{3}[\s-]?\d{4}\b/.test(document.body.textContent));
   shots.push(await shot(page, 'desktop-4-resume'));
   await page.keyboard.press('Escape');

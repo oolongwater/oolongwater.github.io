@@ -3,6 +3,10 @@ import { EDUCATION, EXPERIENCE, PROFILE, PROJECTS, RESEARCH_INTERESTS, SKILLS, t
 // Pure string templates (no DOM) so the Vite build can render the resume straight into index.html.
 
 const SITE_URL = 'https://oolongwater.github.io/';
+// Must match the size scripts/og.mjs renders public/og.png at.
+const OG_IMAGE = { path: 'og.png', width: 1200, height: 630 };
+const OG_IMAGE_ALT =
+  "Pixel-art voxel building on a floating island, with rooms for Ewen Low's research, work, projects and education";
 
 function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -30,6 +34,11 @@ export function headMarkup(): string {
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${SITE_URL}" />`,
+    `<meta property="og:image" content="${SITE_URL}${OG_IMAGE.path}" />`,
+    `<meta property="og:image:width" content="${OG_IMAGE.width}" />`,
+    `<meta property="og:image:height" content="${OG_IMAGE.height}" />`,
+    `<meta property="og:image:alt" content="${esc(OG_IMAGE_ALT)}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     `<link rel="canonical" href="${SITE_URL}" />`,
   ].join('\n    ');
 }
