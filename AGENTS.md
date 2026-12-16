@@ -30,4 +30,4 @@ Ewen Low's personal site: an 8-bit / three.js "Robot Explorer" portfolio (Vite +
 
 ## Deploy
 
-GitHub Pages user site (`base: '/'`). Deployment will be a GitHub Actions workflow publishing `dist/` to Pages; it is not set up yet.
+GitHub Pages user site (`base: '/'`) at https://oolongwater.github.io. `.github/workflows/deploy.yml` builds every pull request as a check; pushes to `main` build and deploy `dist/` to Pages. Ship changes through a PR into `main`; never push site changes to `main` directly.
