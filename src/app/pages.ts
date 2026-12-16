@@ -76,20 +76,28 @@ function trophyList(unlocked: ReadonlySet<string>): HTMLElement {
   return list;
 }
 
+function linkItem(label: string, text: string, href: string, rel?: string): HTMLElement {
+  const link = h('a', '', text);
+  link.href = href;
+  if (rel) {
+    link.target = '_blank';
+    link.rel = rel;
+  }
+  const item = h('li', '', `${label}: `);
+  item.append(link);
+  return item;
+}
+
 function contactCard(openResume: (trigger: HTMLElement) => void): HTMLElement {
   const wrap = h('div');
   const list = h('ul', 'contact-list');
-  const email = h('a', '', PROFILE.email);
-  email.href = `mailto:${PROFILE.email}`;
-  const github = h('a', '', `github.com/${PROFILE.githubHandle}`);
-  github.href = PROFILE.github;
-  github.target = '_blank';
-  github.rel = 'me noopener';
-  const emailItem = h('li', '', 'Email: ');
-  emailItem.append(email);
-  const githubItem = h('li', '', 'GitHub: ');
-  githubItem.append(github);
-  list.append(emailItem, githubItem, h('li', '', PROFILE.citizenship));
+  list.append(
+    linkItem('Email', PROFILE.email, `mailto:${PROFILE.email}`),
+    linkItem('LinkedIn', `linkedin.com/in/${PROFILE.linkedinHandle}`, PROFILE.linkedin, 'me noopener'),
+    linkItem('GitHub', `github.com/${PROFILE.githubHandle}`, PROFILE.github, 'me noopener'),
+    linkItem('CV', 'Ewen_Low_CV.pdf', PROFILE.cvPdf, 'noopener'),
+    h('li', '', PROFILE.citizenship),
+  );
   const button = h('button', 'btn btn--primary', 'OPEN FULL RESUME');
   button.type = 'button';
   button.addEventListener('click', () => openResume(button));

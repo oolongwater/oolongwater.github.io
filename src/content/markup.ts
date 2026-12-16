@@ -60,7 +60,7 @@ export function resumeMarkup(): string {
       <div class="resume__bar">
         <span class="resume__bar-title" aria-hidden="true">RESUME.TXT</span>
         <div class="resume__bar-actions">
-          <button type="button" class="btn" data-resume-print>PRINT / PDF</button>
+          <a class="btn" href="${esc(PROFILE.cvPdf)}" target="_blank" rel="noopener">CV.PDF</a>
           <button type="button" class="btn" data-resume-close aria-label="Close resume">[X] CLOSE</button>
         </div>
       </div>
@@ -70,6 +70,7 @@ export function resumeMarkup(): string {
           <p class="resume__tagline">${esc(PROFILE.tagline)}</p>
           <ul class="resume__contact">
             <li><a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a></li>
+            <li><a href="${esc(PROFILE.linkedin)}" rel="me noopener" target="_blank">linkedin.com/in/${esc(PROFILE.linkedinHandle)}</a></li>
             <li><a href="${esc(PROFILE.github)}" rel="me noopener" target="_blank">github.com/${esc(PROFILE.githubHandle)}</a></li>
             <li>${esc(PROFILE.citizenship)}</li>
           </ul>
@@ -100,6 +101,7 @@ export function resumeMarkup(): string {
           <h2 id="r-contact">Contact</h2>
           <ul class="resume__contact">
             <li>Email: <a href="mailto:${esc(PROFILE.email)}">${esc(PROFILE.email)}</a></li>
+            <li>LinkedIn: <a href="${esc(PROFILE.linkedin)}" rel="me noopener" target="_blank">${esc(PROFILE.linkedin)}</a></li>
             <li>GitHub: <a href="${esc(PROFILE.github)}" rel="me noopener" target="_blank">${esc(PROFILE.github)}</a></li>
           </ul>
         </section>

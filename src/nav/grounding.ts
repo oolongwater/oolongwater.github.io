@@ -20,7 +20,7 @@ const LEXICON: { target: GroundTarget; stems: string[] }[] = [
   { target: 'workshop', stems: ['project', 'built', 'build', 'made', 'make', 'videograph', 'video', 'sculptsync', 'sculpt', 'pose', 'workshop', 'manim'] },
   { target: 'archive', stems: ['nus', 'stud', 'school', 'educat', 'universit', 'uni', 'degree', 'skill', 'archive', 'course', 'class', 'librar', 'books'] },
   { target: 'trophies', stems: ['achiev', 'troph', 'award', 'badge', 'prize'] },
-  { target: 'resume', stems: ['contact', 'email', 'mail', 'hire', 'hiring', 'resume', 'cv', 'reach', 'recruit'] },
+  { target: 'resume', stems: ['contact', 'email', 'mail', 'linkedin', 'hire', 'hiring', 'resume', 'cv', 'pdf', 'reach', 'recruit'] },
   { target: 'lobby', stems: ['lobby', 'home', 'dock', 'spawn', 'start', 'back'] },
 ];
 

@@ -13,7 +13,6 @@ export class ResumeView {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
     el.querySelector('[data-resume-close]')!.addEventListener('click', () => this.close());
-    el.querySelector('[data-resume-print]')!.addEventListener('click', () => window.print());
     el.addEventListener('click', (e) => {
       if (e.target === el) this.close();
     });

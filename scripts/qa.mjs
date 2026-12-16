@@ -103,9 +103,14 @@ const shots = [];
   await sleep(300);
   shots.push(await shot(page, 'desktop-1-landing'));
   const comms = await labelPoint(page, 'COMMS ROOM');
-  await page.mouse.move(comms.x, comms.y + 45);
+  await page.mouse.move(comms.x, comms.y + 45, { steps: 5 });
+  report.checks.hoverCursor = await page
+    .waitForFunction(() => document.getElementById('scene').classList.contains('is-hovering'), { timeout: 2000 })
+    .then(
+      () => true,
+      () => false,
+    );
   await sleep(350);
-  report.checks.hoverCursor = await page.evaluate(() => document.getElementById('scene').classList.contains('is-hovering'));
   shots.push(await shot(page, 'desktop-1b-hover-comms'));
   await page.mouse.move(5, 450);
   await waitPhase(page, 'IDLE');
@@ -124,6 +129,12 @@ const shots = [];
   await page.waitForSelector('.resume.is-open');
   await sleep(300);
   report.checks.resumeFocus = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+  report.checks.cvPdf = await page.evaluate(async () => {
+    const res = await fetch(document.querySelector('.resume__bar a[href$=".pdf"]').href, { method: 'HEAD' });
+    return `${res.status} ${res.headers.get('content-type')}`;
+  });
+  report.checks.resumeLinkedinLinks = await page.evaluate(() => document.querySelectorAll('.resume a[href*="linkedin.com/in/"]').length);
+  report.checks.noPhoneInPage = await page.evaluate(() => !/\+65|\b[689]\d{3}[\s-]?\d{4}\b/.test(document.body.textContent));
   shots.push(await shot(page, 'desktop-4-resume'));
   await page.keyboard.press('Escape');
   report.checks.resumeClosedByEsc = await page.evaluate(() => !document.querySelector('.resume.is-open'));
@@ -197,6 +208,14 @@ const shots = [];
   await instruct(page, 'take me to the drone hangar');
   await page.waitForFunction(() => document.querySelector('.dialog__title')?.textContent === 'DSO HANGAR', { timeout: 15000 });
   report.checks.chaosThenArrives = true;
+
+  await page.keyboard.press('Escape');
+  await sleep(1000);
+  await page.$eval('.label[aria-label="Send the robot to CONTACT"]', (el) => el.click());
+  await page.waitForFunction(() => document.querySelector('.dialog__title')?.textContent === 'CONTACT TERMINAL', { timeout: 15000 });
+  await sleep(1200);
+  report.checks.contactCardLinks = await page.evaluate(() => [...document.querySelectorAll('.contact-list a')].map((a) => a.getAttribute('href')));
+  shots.push(await shot(page, 'desktop-12-contact'));
   await page.close();
 }
 

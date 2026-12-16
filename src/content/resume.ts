@@ -43,6 +43,9 @@ export const PROFILE = {
   email: 'ewen.low@u.nus.edu',
   github: 'https://github.com/oolongwater',
   githubHandle: 'oolongwater',
+  linkedin: 'https://www.linkedin.com/in/ewen-low',
+  linkedinHandle: 'ewen-low',
+  cvPdf: '/Ewen_Low_CV.pdf',
   citizenship: 'Singaporean citizen • H1B1 eligible (no lottery)',
   intro:
     'NUS Computer Science (B.Comp. Hons., expected May 2027) and Embodied AI Research Assistant at the Stanford Vision & Learning Lab.',

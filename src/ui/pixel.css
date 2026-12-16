@@ -895,7 +895,6 @@ button {
 }
 
 .no-js [data-resume-close],
-.no-js [data-resume-print],
 .no-webgl [data-resume-close] {
   display: none;
 }
